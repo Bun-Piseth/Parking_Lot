@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Campus Park · Dashboard</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark">P</div>
+      <div class="logo-word">Campus Park</div>
+    </div>
+
+    <nav class="nav-group">
+      <button class="nav-item active" data-view="overview"><span class="dot"></span>Overview</button>
+      <button class="nav-item" data-view="map"><span class="dot"></span>Parking map</button>
+      <button class="nav-item" data-view="vehicles"><span class="dot"></span>My vehicles</button>
+      <button class="nav-item" data-view="history"><span class="dot"></span>Session history</button>
+    </nav>
+
+    <nav class="nav-group hidden" id="adminNav">
+      <div class="nav-label">Admin</div>
+      <button class="nav-item" data-view="admin-lots"><span class="dot"></span>Manage lots</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-meta">
+          <div class="name" id="userName">—</div>
+          <div class="role" id="userRole">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-block btn-sm" id="logoutBtn" style="margin-top:8px;">Sign out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="main-header">
+        <div>
+          <h1>Overview</h1>
+          <p>Live status across every campus lot.</p>
+        </div>
+      </div>
+
+      <div class="stat-row" id="statRow">
+        <!-- stat cards injected by JS -->
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your active sessions</h2>
+          <span class="sub">Parked or reserved right now</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Vehicle</th><th>Lot / Slot</th><th>Status</th><th>Since</th><th></th></tr>
+          </thead>
+          <tbody id="activeSessionsBody">
+            <tr class="empty-row"><td colspan="5">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PARKING MAP -->
+    <section class="view" id="view-map">
+      <div class="main-header">
+        <div>
+          <h1>Parking map</h1>
+          <p>Pick a lot, choose an open slot, then park or reserve it.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="lot-picker" id="lotPicker"></div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--available)"></span>Available</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--occupied)"></span>Occupied</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--reserved)"></span>Reserved</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--disabled-slot)"></span>Accessible / EV / Motorcycle</div>
+        </div>
+
+        <div class="lot-map" id="lotMap">
+          <div class="muted">Select a lot above.</div>
+        </div>
+
+        <div class="slot-action-bar">
+          <div class="selected-info muted" id="selectedInfo">No slot selected</div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <select id="vehicleSelect"><option value="">Select a vehicle…</option></select>
+            <button class="btn" id="reserveBtn" disabled>Reserve</button>
+            <button class="btn btn-primary" id="parkBtn" disabled>Park now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VEHICLES -->
+    <section class="view" id="view-vehicles">
+      <div class="main-header">
+        <div>
+          <h1>My vehicles</h1>
+          <p>Register a vehicle before you can park or reserve a slot.</p>
+        </div>
+        <button class="btn btn-primary" id="addVehicleBtn">+ Add vehicle</button>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Plate</th><th>Type</th><th>Make / model</th><th>Color</th><th></th></tr>
+          </thead>
+          <tbody id="vehiclesBody">
+            <tr class="empty-row"><td colspan="5">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="view-history">
+      <div class="main-header">
+        <div>
+          <h1>Session history</h1>
+          <p>Every park, reservation, and checkout on your account.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Vehicle</th><th>Lot / Slot</th><th>Status</th><th>Entry</th><th>Exit</th><th>Fee</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr class="empty-row"><td colspan="6">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADMIN: MANAGE LOTS -->
+    <section class="view" id="view-admin-lots">
+      <div class="main-header">
+        <div>
+          <h1>Manage lots</h1>
+          <p>Create new parking lots and monitor capacity.</p>
+        </div>
+        <button class="btn btn-primary" id="addLotBtn">+ Add lot</button>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>Lot</th><th>Location</th><th>Capacity</th><th>Available</th><th>Rate / hr</th><th></th></tr>
+          </thead>
+          <tbody id="adminLotsBody">
+            <tr class="empty-row"><td colspan="6">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ADD VEHICLE MODAL -->
+<div class="modal-overlay hidden" id="vehicleModal">
+  <div class="modal">
+    <h3>Register a vehicle</h3>
+    <form id="vehicleFormEl">
+      <div class="field">
+        <label for="vPlate">Plate number</label>
+        <input type="text" id="vPlate" required placeholder="ABC-1234" />
+      </div>
+      <div class="field">
+        <label for="vType">Vehicle type</label>
+        <select id="vType">
+          <option value="car">Car</option>
+          <option value="motorcycle">Motorcycle</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vModel">Make / model (optional)</label>
+        <input type="text" id="vModel" placeholder="Toyota Corolla" />
+      </div>
+      <div class="field">
+        <label for="vColor">Color (optional)</label>
+        <input type="text" id="vColor" placeholder="Blue" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="vehicleCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add vehicle</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD LOT MODAL (admin) -->
+<div class="modal-overlay hidden" id="lotModal">
+  <div class="modal">
+    <h3>Add a parking lot</h3>
+    <form id="lotFormEl">
+      <div class="field">
+        <label for="lName">Lot name</label>
+        <input type="text" id="lName" required placeholder="Lot C - Sports Complex" />
+      </div>
+      <div class="field">
+        <label for="lLocation">Location</label>
+        <input type="text" id="lLocation" required placeholder="South Campus" />
+      </div>
+      <div class="field">
+        <label for="lRows">Rows</label>
+        <input type="number" id="lRows" min="1" max="10" value="2" />
+      </div>
+      <div class="field">
+        <label for="lCols">Slots per row</label>
+        <input type="number" id="lCols" min="1" max="20" value="8" />
+      </div>
+      <div class="field">
+        <label for="lRate">Rate per hour ($)</label>
+        <input type="number" id="lRate" min="0" step="0.25" value="0.5" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="lotCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create lot</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- RESERVE MODAL -->
+<div class="modal-overlay hidden" id="reserveModal">
+  <div class="modal">
+    <h3>Reserve slot <span class="mono" id="reserveSlotCode"></span></h3>
+    <form id="reserveFormEl">
+      <div class="field">
+        <label for="rFor">Reserved for (note, optional)</label>
+        <input type="text" id="rFor" placeholder="e.g. 2pm lecture" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="reserveCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm reservation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
